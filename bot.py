@@ -1,0 +1,207 @@
+import os, sys, json, time, hashlib, subprocess, re, html, urllib.parse
+import requests, feedparser
+from PIL import Image, ImageDraw, ImageFont
+
+E = os.environ
+TG = f"https://api.telegram.org/bot{E['TG_TOKEN']}"
+CHAT = str(E["TG_CHAT_ID"])
+MODEL = E.get("GEMINI_MODEL") or "gemini-flash-lite-latest"
+REPO = E["GITHUB_REPOSITORY"]
+FETCH_EVERY = 2 * 3600      # news check: 2 hours
+MAX_PER_RUN = 3             # one check-ku max drafts
+
+# ---- template settings: un template vandha idha maathalam ----
+TEMPLATE = "template.jpg"
+BOX = (80, 300, 1000, 1150)  # text area: left, top, right, bottom
+TITLE_COLOR, BODY_COLOR = "#FFD400", "#FFFFFF"
+FONT = "/usr/share/fonts/truetype/noto/NotoSansTamil-%s.ttf"
+
+QUERIES = ["தமிழ்நாடு when:1d", "தமிழக அரசியல் when:1d", "இந்தியா முக்கிய செய்தி when:1d",
+           "விளையாட்டு when:1d", "தங்கம் விலை when:1d", "சென்செக்ஸ் நிஃப்டி when:1d",
+           "டாலர் ரூபாய் மதிப்பு when:1d"]
+
+def load():
+    try:
+        with open("state.json", encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {"seen": [], "pending": {}, "offset": 0, "last_fetch": 0}
+
+def save(s):
+    s["seen"] = s["seen"][-1500:]
+    with open("state.json", "w", encoding="utf-8") as f:
+        json.dump(s, f, ensure_ascii=False, indent=1)
+
+def tg(method, **kw):
+    return requests.post(f"{TG}/{method}", timeout=60, **kw).json()
+
+def say(text):
+    tg("sendMessage", data={"chat_id": CHAT, "text": text[:4000]})
+
+def publish(p):
+    token = E["IG_TOKEN"]
+    host = "https://graph.facebook.com" if token.startswith("EAA") else "https://graph.instagram.com"
+    base = f"{host}/{E['IG_USER_ID']}"
+    url = f"https://raw.githubusercontent.com/{REPO}/main/{p['image']}"
+    r = requests.post(base + "/media", timeout=60,
+                      data={"image_url": url, "caption": p["caption"], "access_token": token}).json()
+    if "id" not in r:
+        raise RuntimeError(r.get("error", {}).get("message", r))
+    for _ in range(12):
+        st = requests.get(f"{host}/{r['id']}", timeout=30,
+                          params={"fields": "status_code", "access_token": token}).json()
+        if st.get("status_code") == "FINISHED":
+            break
+        time.sleep(5)
+    r = requests.post(base + "/media_publish", timeout=60,
+                      data={"creation_id": r["id"], "access_token": token}).json()
+    if "id" not in r:
+        raise RuntimeError(r.get("error", {}).get("message", r))
+
+def approvals(s):
+    res = tg("getUpdates", data={"offset": s["offset"], "timeout": 0})
+    for u in res.get("result", []):
+        s["offset"] = u["update_id"] + 1
+        q = u.get("callback_query")
+        if not q or str(q["message"]["chat"]["id"]) != CHAT:
+            continue
+        action, key = q["data"].split(":")
+        tg("answerCallbackQuery", data={"callback_query_id": q["id"]})
+        p = s["pending"].pop(key, None)
+        save(s)  # pop first: same post twice aagadhu
+        if not p:
+            continue
+        if action == "no":
+            say("❌ Skip pannitten: " + p["title"])
+            continue
+        try:
+            publish(p)
+            say("✅ Post aayiduchu: " + p["title"])
+        except Exception as ex:
+            s["pending"][key] = p
+            say(f"⚠️ Post aagala: {ex}\nThirumba ✅ click pannu.")
+        save(s)
+
+def headlines(s):
+    out = []
+    for q in QUERIES:
+        url = "https://news.google.com/rss/search?" + urllib.parse.urlencode(
+            {"q": q, "hl": "ta", "gl": "IN", "ceid": "IN:ta"})
+        for e in feedparser.parse(url).entries[:8]:
+            h = hashlib.sha1(e.title.encode()).hexdigest()[:10]
+            if h not in s["seen"]:
+                s["seen"].append(h)
+                summary = re.sub("<[^>]+>", " ", html.unescape(e.get("summary", "")))
+                out.append({"title": e.title, "info": summary[:300], "date": e.get("published", "")})
+    return out
+
+def dollar():
+    try:
+        d = requests.get("https://open.er-api.com/v6/latest/USD", timeout=30).json()
+        return f"1 USD = ₹{d['rates']['INR']:.2f} ({d['time_last_update_utc'][:16]})"
+    except Exception:
+        return ""
+
+def pick(items, recent):
+    prompt = f"""You edit a Tamil news page. From the headlines, pick at most {MAX_PER_RUN} VERY important items
+(Tamil Nadu, national current affairs, politics, sports, gold rate, dollar rate, share market).
+If nothing is truly important, return []. Skip gossip, rumours, opinion, graphic crime, and anything
+similar to these already drafted: {recent}
+Use only facts present in the input. Never invent numbers or names. Write in your own words.
+Stay politically neutral.
+Return a JSON array of objects: "title" (Tamil, max 8 words), "body" (Tamil, max 30 words),
+"source" (publisher name from the headline), "keywords" (list of 5), "hashtags" (list of 10).
+Exchange rate reference: {dollar()}
+Headlines: {json.dumps(items, ensure_ascii=False)}"""
+    r = requests.post(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent",
+        headers={"x-goog-api-key": E["GEMINI_KEY"]}, timeout=120,
+        json={"contents": [{"parts": [{"text": prompt}]}],
+              "generationConfig": {"responseMimeType": "application/json"}})
+    r.raise_for_status()
+    return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])[:MAX_PER_RUN]
+
+def wrap(d, text, font, width):
+    lines, line = [], ""
+    for w in text.split():
+        t = (line + " " + w).strip()
+        if d.textlength(t, font=font) <= width or not line:
+            line = t
+        else:
+            lines.append(line)
+            line = w
+    return lines + [line]
+
+def card(n, path):
+    if os.path.exists(TEMPLATE):
+        img = Image.open(TEMPLATE).convert("RGB").resize((1080, 1350))
+    else:
+        img = Image.new("RGB", (1080, 1350), "#10213A")
+        ImageDraw.Draw(img).rectangle((80, 200, 320, 215), fill=TITLE_COLOR)
+    d = ImageDraw.Draw(img)
+    left, top, right, bottom = BOX
+    for size in range(72, 27, -4):  # box-kulla fit aagura varaikkum
+        blocks = [(n["title"], ImageFont.truetype(FONT % "Bold", size), TITLE_COLOR),
+                  (n["body"], ImageFont.truetype(FONT % "Regular", int(size * .7)), BODY_COLOR)]
+        rows = []
+        for text, f, c in blocks:
+            rows += [(x, f, c, int(f.size * 1.5)) for x in wrap(d, text, f, right - left)]
+            rows.append(("", f, c, 40))
+        if sum(r[3] for r in rows) <= bottom - top:
+            break
+    y = top
+    for text, f, c, h in rows:
+        d.text((left, y), text, font=f, fill=c)
+        y += h
+    d.text((left, bottom + 40), "Source: " + n["source"],
+           font=ImageFont.truetype(FONT % "Regular", 30), fill=BODY_COLOR)
+    img.save(path, "JPEG", quality=92)
+
+def git_push():
+    subprocess.run("git add -A state.json posts && (git diff --cached --quiet || git commit -m update) && git push",
+                   shell=True, check=True)
+
+def drafts(s):
+    if time.time() - s["last_fetch"] < FETCH_EVERY:
+        return
+    before = list(s["seen"])
+    items = headlines(s)
+    if items:
+        recent = [p["title"] for p in s["pending"].values()] + s.get("recent", [])
+        try:
+            news = pick(items, recent)
+        except Exception:
+            s["seen"] = before
+            raise
+        os.makedirs("posts", exist_ok=True)
+        for n in news:
+            key = hashlib.sha1(n["title"].encode()).hexdigest()[:10]
+            path = f"posts/{key}.jpg"
+            card(n, path)
+            tags = " ".join("#" + t.lstrip("#").replace(" ", "") for t in n["hashtags"])
+            caption = (f"{n['title']}\n\n{n['body']}\n\nSource: {n['source']}\n"
+                       f"Keywords: {', '.join(n['keywords'])}\n\n{tags}")[:2200]
+            s["pending"][key] = {"title": n["title"], "image": path, "caption": caption}
+            s["recent"] = (s.get("recent", []) + [n["title"]])[-30:]
+            buttons = {"inline_keyboard": [[{"text": "✅ Post", "callback_data": "ok:" + key},
+                                            {"text": "❌ Skip", "callback_data": "no:" + key}]]}
+            with open(path, "rb") as f:
+                tg("sendPhoto", data={"chat_id": CHAT}, files={"photo": f})
+            tg("sendMessage", data={"chat_id": CHAT, "text": caption[:4000],
+                                    "reply_markup": json.dumps(buttons)})
+    s["last_fetch"] = time.time()
+
+if __name__ == "__main__":
+    s = load()
+    try:
+        approvals(s)
+        drafts(s)
+    except Exception as ex:
+        msg = str(ex)
+        for k in ("TG_TOKEN", "IG_TOKEN", "GEMINI_KEY"):
+            msg = msg.replace(E.get(k) or "\0", "***")
+        say("⚠️ Error: " + msg)
+        sys.exit(1)
+    finally:
+        save(s)
+        git_push()
