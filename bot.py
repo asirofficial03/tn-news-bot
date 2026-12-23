@@ -121,11 +121,27 @@ Headlines: {json.dumps(items, ensure_ascii=False)}"""
     r.raise_for_status()
     return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])[:MAX_PER_RUN]
 
+def runs(text, font):
+    # Tamil font-la English letters illa, so adhukku vera font
+    bold = "Bold" if "Bold" in font.path else "Regular"
+    latin = ImageFont.truetype(FONT.replace("SansTamil", "Sans") % bold, font.size)
+    return [(t, latin if re.match("[A-Za-z]", t) else font)
+            for t in re.split("([A-Za-z]+)", text) if t]
+
+def width_of(d, text, font):
+    return sum(d.textlength(t, font=f) for t, f in runs(text, font))
+
+def write(d, x, y, text, font, color):
+    base = y + font.size
+    for t, f in runs(text, font):
+        d.text((x, base), t, font=f, fill=color, anchor="ls")
+        x += d.textlength(t, font=f)
+
 def wrap(d, text, font, width):
     lines, line = [], ""
     for w in text.split():
         t = (line + " " + w).strip()
-        if d.textlength(t, font=font) <= width or not line:
+        if width_of(d, t, font) <= width or not line:
             line = t
         else:
             lines.append(line)
@@ -151,10 +167,10 @@ def card(n, path):
             break
     y = top
     for text, f, c, h in rows:
-        d.text((left, y), text, font=f, fill=c)
+        write(d, left, y, text, f, c)
         y += h
-    d.text((left, bottom + 40), "Source: " + n["source"],
-           font=ImageFont.truetype(FONT % "Regular", 30), fill=BODY_COLOR)
+    write(d, left, bottom + 40, "Source: " + n["source"],
+          ImageFont.truetype(FONT % "Regular", 30), BODY_COLOR)
     img.save(path, "JPEG", quality=92)
 
 def git_push():
