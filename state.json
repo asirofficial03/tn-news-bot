@@ -83,7 +83,8 @@
   "5e07b60bc7",
   "06002ace4f",
   "cfc0eda0cd",
-  "51e7405549"
+  "51e7405549",
+  "555a71b56e"
  ],
  "pending": {
   "87a98583cf": {
@@ -140,10 +141,15 @@
    "title": "தங்கம் விலை நிலவரம்",
    "image": "posts/e1a0be5dce.jpg",
    "caption": "தங்கம் விலை நிலவரம்\n\nசென்னையில் தங்கம் விலை சவரனுக்கு ரூ.160 உயர்ந்துள்ளது. இதற்கிடையில் தங்கத்தின் விலை குறைவால் நகையை மீட்க வங்கிகள் நோட்டீஸ் அனுப்புவதால் வாடிக்கையாளர்கள் அவதிக்குள்ளாகியுள்ளனர்.\n\nSource: Makkal Kural\nKeywords: தங்கம், விலை, உயர்வு, வங்கி, வாடிக்கையாளர்கள்\n\n#Gold #GoldRate #GoldPrice #Bank #Chennai #Market #Economy #Business #News #TamilNadu"
+  },
+  "ddcb87a878": {
+   "title": "8-வது ஊதியக் குழு நிலுவைத் தொகை",
+   "image": "posts/ddcb87a878.jpg",
+   "caption": "8-வது ஊதியக் குழு நிலுவைத் தொகை\n\n2026 ஜனவரியில் 8-வது ஊதியக் குழுவின் 21 மாத நிலுவைத் தொகை கிடைக்க வாய்ப்புள்ளதாகத் தகவல்கள் வெளியாகியுள்ளன.\n\nSource: Erithazhal News\nKeywords: 8th Pay Commission, salary arrears, central government employees, January 2026, pay commission\n\n#8thPayCommission #SalaryArrears #CentralGovEmployees #PayRevision #GovernmentNews #TamilNews #LatestNews #Employees #IndiaNews #2026News"
   }
  },
  "offset": 392624721,
- "last_fetch": 1798060434.4747522,
+ "last_fetch": 1798068065.959512,
  "recent": [
   "தமிழ்நாட்டில் 24 மாவட்டங்கள் வறட்சியால் பாதிப்பு",
   "தமிழ்நாட்டுக்கு ரூ.187.26 கோடி கல்வி நிதி விடுவிப்பு",
@@ -155,6 +161,7 @@
   "சென்னையில் உலக செஸ் சாம்பியன்ஷிப் போட்டிகள்",
   "சென்னையில் தங்கம் விலை சவரனுக்கு குறைவு",
   "விளையாட்டு வீரர்களுக்கு உதவித்தொகை விண்ணப்பிக்கலாம்",
-  "தங்கம் விலை நிலவரம்"
+  "தங்கம் விலை நிலவரம்",
+  "8-வது ஊதியக் குழு நிலுவைத் தொகை"
  ]
 }
