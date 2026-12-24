@@ -84,7 +84,14 @@
   "06002ace4f",
   "cfc0eda0cd",
   "51e7405549",
-  "555a71b56e"
+  "555a71b56e",
+  "5e7e5cb6f3",
+  "685c765e12",
+  "c29e0ae7f1",
+  "df5563e090",
+  "789f48076b",
+  "242b93b1e9",
+  "df3889b9f2"
  ],
  "pending": {
   "87a98583cf": {
@@ -146,10 +153,25 @@
    "title": "8-வது ஊதியக் குழு நிலுவைத் தொகை",
    "image": "posts/ddcb87a878.jpg",
    "caption": "8-வது ஊதியக் குழு நிலுவைத் தொகை\n\n2026 ஜனவரியில் 8-வது ஊதியக் குழுவின் 21 மாத நிலுவைத் தொகை கிடைக்க வாய்ப்புள்ளதாகத் தகவல்கள் வெளியாகியுள்ளன.\n\nSource: Erithazhal News\nKeywords: 8th Pay Commission, salary arrears, central government employees, January 2026, pay commission\n\n#8thPayCommission #SalaryArrears #CentralGovEmployees #PayRevision #GovernmentNews #TamilNews #LatestNews #Employees #IndiaNews #2026News"
+  },
+  "0a0d6a0edd": {
+   "title": "டில்லியில் கடும் பனிமூட்டம்: விமான நிலையம் முக்கிய அறிவிப்பு",
+   "image": "posts/0a0d6a0edd.jpg",
+   "caption": "டில்லியில் கடும் பனிமூட்டம்: விமான நிலையம் முக்கிய அறிவிப்பு\n\nடில்லி முழுவதும் கடும் பனிமூட்டம் நிலவி வருவதால், விமானப் பயணிகளுக்கு விமான நிலையம் சார்பில் முக்கிய அறிவிப்பு வெளியிடப்பட்டுள்ளது.\n\nSource: Dinamalar\nKeywords: டில்லி, பனிமூட்டம், விமான நிலையம், பயணிகள், வானிலை\n\n#DelhiFog #AirportUpdate #WeatherUpdate #DelhiNews #Flights #Dinamalar #Winter #TravelAlert #IndiaNews #TamilNews"
+  },
+  "7e3aa36323": {
+   "title": "தமிழகத்தில் 7 மாவட்டங்களில் இன்று மின்தடை",
+   "image": "posts/7e3aa36323.jpg",
+   "caption": "தமிழகத்தில் 7 மாவட்டங்களில் இன்று மின்தடை\n\nதமிழகத்தின் 7 மாவட்டங்களில் வழக்கமான பராமரிப்புப் பணிகள் காரணமாக இன்று மின் விநியோகம் நிறுத்தப்படுவதாக அறிவிக்கப்பட்டுள்ளது.\n\nSource: Erithazhal News\nKeywords: மின்தடை, தமிழ்நாடு, மாவட்டங்கள், பராமரிப்பு, மின்வாரியம்\n\n#PowerCut #TamilNadu #TNEB #Maintenance #TamilNews #LocalNews #Electricity #TNNews #DailyUpdates #ErithazhalNews"
+  },
+  "2fef262edf": {
+   "title": "மாநிலங்களவையில் ஊக்கமருந்து தடுப்பு மசோதா நிறைவேற்றம்",
+   "image": "posts/2fef262edf.jpg",
+   "caption": "மாநிலங்களவையில் ஊக்கமருந்து தடுப்பு மசோதா நிறைவேற்றம்\n\nநாடாளுமன்ற மாநிலங்களவையில் ஊக்கமருந்து தடுப்பு மசோதா விவாதிக்கப்பட்டு வெற்றிகரமாக நிறைவேற்றப்பட்டுள்ளது.\n\nSource: Daily Thanthi\nKeywords: ஊக்கமருந்து, மசோதா, மாநிலங்களவை, நாடாளுமன்றம், விளையாட்டு\n\n#AntiDoping #RajyaSabha #Parliament #SportsBill #IndiaNews #DailyThanthi #Law #Government #CurrentAffairs #TamilNews"
   }
  },
  "offset": 392624721,
- "last_fetch": 1798068065.959512,
+ "last_fetch": 1798077355.250046,
  "recent": [
   "தமிழ்நாட்டில் 24 மாவட்டங்கள் வறட்சியால் பாதிப்பு",
   "தமிழ்நாட்டுக்கு ரூ.187.26 கோடி கல்வி நிதி விடுவிப்பு",
@@ -162,6 +184,9 @@
   "சென்னையில் தங்கம் விலை சவரனுக்கு குறைவு",
   "விளையாட்டு வீரர்களுக்கு உதவித்தொகை விண்ணப்பிக்கலாம்",
   "தங்கம் விலை நிலவரம்",
-  "8-வது ஊதியக் குழு நிலுவைத் தொகை"
+  "8-வது ஊதியக் குழு நிலுவைத் தொகை",
+  "டில்லியில் கடும் பனிமூட்டம்: விமான நிலையம் முக்கிய அறிவிப்பு",
+  "தமிழகத்தில் 7 மாவட்டங்களில் இன்று மின்தடை",
+  "மாநிலங்களவையில் ஊக்கமருந்து தடுப்பு மசோதா நிறைவேற்றம்"
  ]
 }
